@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> **Development has moved to [rbx-forge/kaji](https://github.com/rbx-forge/kaji/tree/main/tools/rbx-questionnaire).** This repository is archived. Its releases and documentation stay online, so existing installs and links keep working; new releases are published from kaji.
+
 # rbx-questionnaire
 
 [![CI](https://github.com/rbx-forge/rbx-questionnaire/actions/workflows/ci.yml/badge.svg)](https://github.com/rbx-forge/rbx-questionnaire/actions/workflows/ci.yml)
