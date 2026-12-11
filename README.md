@@ -1,100 +1,31 @@
-> [!IMPORTANT]
-> **Development has moved to [rbx-forge/kaji](https://github.com/rbx-forge/kaji/tree/main/tools/rbx-questionnaire).** This repository is archived. Its releases and documentation stay online, so existing installs and links keep working; new releases are published from kaji.
-
 # rbx-questionnaire
 
-[![CI](https://github.com/rbx-forge/rbx-questionnaire/actions/workflows/ci.yml/badge.svg)](https://github.com/rbx-forge/rbx-questionnaire/actions/workflows/ci.yml)
-[![License: MPL 2.0](https://img.shields.io/badge/license-MPL--2.0-blue.svg)](./LICENSE)
+This repository only holds the releases of **rbx-questionnaire**, so that Rokit and mise can install it by name. The source code, the issues and the documentation live in [rbx-forge/kaji](https://github.com/rbx-forge/kaji/tree/main/tools/rbx-questionnaire).
 
-Declare, review and submit a Roblox experience's content questionnaire, the answers that decide its **age rating**, from a file you commit.
-
-```sh
-rbx-questionnaire pull   --env prod    # write the questions into rbxquestionnaire.toml
-rbx-questionnaire check  --env prod    # every question answered? non-zero if not
-rbx-questionnaire submit --env prod    # shows the resulting age rating, then asks
-```
-
-These are the Creator Hub's own endpoints, authenticated with a `.ROBLOSECURITY` cookie. Roblox does not document them, and they can change without notice.
-
-## Nothing is defaulted
-
-**An unanswered question stops a submission.** It is never filled in for you: "no" to everything is a true answer for many games and a false filing for others.
-
-```toml
-# rbxquestionnaire.toml
-
-# Does your experience contain depictions of violence?
-# options: Yes, No
-[[question]]
-id = "d5ef1b27-908d-7f3c-6842-7206aba90d76"
-topic = "Violence"
-answer = "no"
-```
-
-`id` is Roblox's question id, stable when the wording changes. `topic` is for people. `answer` matches an option exactly, then by option id, then by an unambiguous prefix: `yes` finds `Yes (Contains Violence)`, but `M` (both `Mild` and `Moderate`) is refused.
-
-## Commands
-
-| | |
-| --- | --- |
-| `pull` | Write or update the file from the live questionnaire. Only appends: never rewrites an answer or removes an entry, and keeps your comments |
-| `show` | The questions, and your answer to each |
-| `check` | Non-zero unless every question asked is answered. For CI |
-| `submit` | Validate with Roblox, show the resulting age rating, ask, then file. `--dry-run` stops before filing, `--yes` skips the question. Answers Roblox marks as not submittable are never filed, and fail a dry run too |
-
-To start from "no" rather than fill fourteen answers by hand:
-
-```sh
-$ rbx-questionnaire pull --env prod --fill no
-Wrote rbxquestionnaire.toml with 26 question(s).
-Answered 18 of them with 'no'. Read them before submitting: they are what your game declares.
-Left blank, no matching option: AI Interaction, Blood, Crude Humor, Fear, Violence.
-```
-
-The answers land in the file, where a reviewer reads them. Existing answers are never overwritten.
-
-Roblox keeps the last submission: run `check` in CI, and `submit` when the answers change.
-
-## Follow-up questions
-
-Some options reveal further questions, required like the rest. Answering "no" throughout reveals none, which is why a tool that only says "no" seems to work. Of 26 questions in a real questionnaire, 14 are reachable that way; a `yes` on violence adds two that are not yes/no:
-
-```
-$ rbx-questionnaire check --env prod
-  'no' is not an option for: Violence
-      options: Mild, Moderate
-```
-
-Follow-ups behind an option you did not choose are not required and not submitted, so flipping an answer keeps what you wrote under it.
-
-## When Roblox changes the questionnaire
-
-A new question shows as unanswered and blocks a submission. A removed question is reported (`no longer asked`) and blocks nothing.
-
-## Target and credentials
-
-`--universe-id` names the universe, or `--env prod` reads it from the project's `rbxplace.toml` (read only).
-
-The cookie comes from `--cookie` or `RBX_COOKIE`, else from a signed-in local Roblox Studio **if you say yes**: asked once on a terminal, refused where nobody can answer. `--auto-cookie` answers yes in advance, `--no-auto-cookie` refuses; in CI, set `RBX_COOKIE`. The account needs edit access to the universe: a `403` is almost always that, or an expired cookie.
+Documentation: <https://rbx-forge.github.io/kaji/rbx-questionnaire/>
 
 ## Install
 
-With [mise](https://mise.jdx.dev):
+With [Rokit](https://github.com/rojo-rbx/rokit):
 
-```bash
-mise use --pin github:rbx-forge/rbx-questionnaire
-```
-
-Or with [Rokit](https://github.com/rojo-rbx/rokit):
-
-```bash
+```sh
 rokit add rbx-forge/rbx-questionnaire
 ```
 
-Either one pins the latest release in your project's config.
+With [mise](https://mise.jdx.dev):
 
-Or take a binary from the [releases page](https://github.com/rbx-forge/rbx-questionnaire/releases), with a `SHA256SUMS` beside them, or build from source with `cargo install --git https://github.com/rbx-forge/rbx-questionnaire --locked`.
+```sh
+mise use --pin github:rbx-forge/rbx-questionnaire
+```
 
-## License
+## Where the releases come from
 
-[MPL-2.0](./LICENSE). A community tool, not affiliated with Roblox Corporation.
+Each release here is a copy of the release `rbx-questionnaire-vX.Y.Z` of rbx-forge/kaji, with the same archives, made by kaji's release workflow. Check an archive with:
+
+```sh
+gh attestation verify rbx-questionnaire-v0.0.0-x86_64-pc-windows-msvc.zip --repo rbx-forge/kaji
+```
+
+Releases before 0.5.3 were built in this repository: verify those with `--repo rbx-forge/rbx-questionnaire`.
+
+Report bugs and ask questions in [kaji's issues](https://github.com/rbx-forge/kaji/issues), with `rbx-questionnaire:` at the start of the title.
